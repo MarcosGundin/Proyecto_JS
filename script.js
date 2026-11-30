@@ -12,6 +12,114 @@ const TIPOS = ["acción", "aventura", "rol", "estrategia", "simulación", "otros
 const CONSOLAS = ["Play5", "Play4", "Nintendo Switch", "Nintendo Switch2", "XBOX Series X"];
 const COMPANIAS = ["Nintendo", "Electronic Arts", "2K Games", "FromSoftware", "Mojang"];
 
+//LISTA
+/**
+* Inicializa la página Llista: crea el selector de tipos dinámicamente
+ * a partir del array TIPOS y le asigna el evento de cambio.
+ */
+function iniciarLlista() {
+    const contenedor = document.getElementById("contenedorSelector");
+
+    const etiqueta = document.createElement("label");
+    etiqueta.textContent = "Tipus: ";
+    etiqueta.setAttribute("for", "selectorTipo");
+
+    const selector = document.createElement("select");
+    selector.id = "selectorTipo";
+
+    // Opción inicial sin valor
+    const opcionInicial = document.createElement("option");
+    opcionInicial.value = "";
+    opcionInicial.textContent = "-- Escull un tipus --";
+    selector.appendChild(opcionInicial);
+
+    // Una opción por cada tipo del array
+    for (const tipo of TIPOS) {
+        const opcion = document.createElement("option");
+        opcion.value = tipo;
+        opcion.textContent = tipo;
+        selector.appendChild(opcion);
+    }
+
+    // Cada vez que cambia el tipo, se filtran y muestran los videojuegos
+    selector.addEventListener("change", () => mostrarVideojuegosPorTipo(selector.value));
+
+    contenedor.appendChild(etiqueta);
+    contenedor.appendChild(selector);
+}
+
+/**
+ * Filtra los videojuegos del tipo indicado y los muestra en una tabla.
+ * Si no hay ninguno, muestra el mensaje correspondiente.
+ * @param {string} tipo - Tipo seleccionado en el selector.
+ */
+function mostrarVideojuegosPorTipo(tipo) {
+    const resultado = document.getElementById("resultadoLlista");
+    resultado.innerHTML = ""; // limpiamos el resultado anterior
+
+    // Si se vuelve a la opción inicial, no se muestra nada
+    if (tipo === "") return;
+
+    const filtrados = VIDEOJUEGOS.filter(v => v.tipo === tipo);
+
+    if (filtrados.length === 0) {
+        const mensaje = document.createElement("p");
+        mensaje.textContent = "En aquests moments no tenim videojocs d’aquest tipus";
+        resultado.appendChild(mensaje);
+    } else {
+        resultado.appendChild(crearTablaVideojuegos(filtrados));
+    }
+}
+
+/**
+ * Crea dinámicamente una tabla (elemento <table>) a partir de un array de videojuegos.
+ * @param {Array<Object>} lista - Videojuegos a mostrar.
+ * @returns {HTMLTableElement} Tabla generada.
+ */
+function crearTablaVideojuegos(lista) {
+    const tabla = document.createElement("table");
+    tabla.border = "1";
+    tabla.cellPadding = "6";
+
+    // Cabecera
+    const cabeceras = ["ID", "Tipus", "Nom", "Consola", "Preu", "Disponible", "Companyia"];
+    const filaCabecera = document.createElement("tr");
+    for (const texto of cabeceras) {
+        const th = document.createElement("th");
+        th.textContent = texto;
+        filaCabecera.appendChild(th);
+    }
+    tabla.appendChild(filaCabecera);
+
+    // Una fila por videojuego
+    for (const v of lista) {
+        const valores = [
+            v.id,
+            v.tipo,
+            v.nombre,
+            v.consola,
+            v.precio + " €",
+            v.disponible ? "Sí" : "No",
+            v.compania
+        ];
+
+        const fila = document.createElement("tr");
+        for (const valor of valores) {
+            const td = document.createElement("td");
+            td.textContent = valor;
+            fila.appendChild(td);
+        }
+        tabla.appendChild(fila);
+    }
+
+    return tabla;
+}
+
+
+
+
+//GESTIONA
+
 // ---------- TABLA ----------
 function mostrarTabla(VIDEOJUEGOS) {
     let tabla = document.getElementById("tabla");
